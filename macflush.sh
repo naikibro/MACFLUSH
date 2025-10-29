@@ -190,14 +190,58 @@ if [ -d "$HOME/Library/Saved Application State" ]; then
 fi
 echo ""
 
-# 6d. Clean Container caches
-print_info "Cleaning container caches..."
+# 6d. Clean Containers folder (comprehensive)
 if [ -d "$HOME/Library/Containers" ]; then
+    print_info "Checking Containers folder..."
+    CONTAINERS_SIZE=$(calculate_size "$HOME/Library/Containers")
+    print_info "Containers folder size: $CONTAINERS_SIZE"
+    
+    # Clean caches within all containers
+    print_info "Cleaning container caches..."
     find "$HOME/Library/Containers" -type d -name "Caches" -exec rm -rf {} + 2>/dev/null || true
     find "$HOME/Library/Containers" -type d -name "*.cache" -exec rm -rf {} + 2>/dev/null || true
+    
+    # Clean saved application states within containers
+    find "$HOME/Library/Containers" -type d -name "Saved Application State" -exec rm -rf {} + 2>/dev/null || true
+    
+    # Clean temporary files
+    find "$HOME/Library/Containers" -type d -name "Temporary Items" -exec rm -rf {} + 2>/dev/null || true
+    find "$HOME/Library/Containers" -type d -path "*/Data/tmp" -exec rm -rf {} + 2>/dev/null || true
+    
+    # Clean logs within containers
+    find "$HOME/Library/Containers" -type d -name "Logs" -exec find {} -type f -name "*.log" -mtime +30 -delete \; 2>/dev/null || true
+    
     print_success "Container caches cleaned"
+    
+    # Offer more aggressive cleanup
+    print_warning "Containers can hold app data, downloads, and preferences"
+    read -p "Clean container downloads and temporary storage? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        find "$HOME/Library/Containers" -type d -name "Downloads" -exec rm -rf {} + 2>/dev/null || true
+        find "$HOME/Library/Containers" -type d -name "WebKit" -exec find {} -type d -name "LocalStorage" -exec rm -rf {} + \; 2>/dev/null || true
+        find "$HOME/Library/Containers" -type d -name "WebKit" -exec find {} -type d -name "Databases" -exec rm -rf {} + \; 2>/dev/null || true
+        print_success "Container downloads and storage cleaned"
+    else
+        print_info "Skipping container downloads cleanup"
+    fi
+    echo ""
 fi
-echo ""
+
+# 6d2. Clean Group Containers
+if [ -d "$HOME/Library/Group Containers" ]; then
+    print_info "Checking Group Containers..."
+    GROUP_CONTAINERS_SIZE=$(calculate_size "$HOME/Library/Group Containers")
+    print_info "Group Containers size: $GROUP_CONTAINERS_SIZE"
+    
+    # Clean caches within group containers
+    find "$HOME/Library/Group Containers" -type d -name "Caches" -exec rm -rf {} + 2>/dev/null || true
+    find "$HOME/Library/Group Containers" -type d -name "*.cache" -exec rm -rf {} + 2>/dev/null || true
+    find "$HOME/Library/Group Containers" -type d -name "Logs" -exec find {} -type f -name "*.log" -mtime +30 -delete \; 2>/dev/null || true
+    
+    print_success "Group Container caches cleaned"
+    echo ""
+fi
 
 # 6e. Clean CloudStorage cache
 if [ -d "$HOME/Library/Application Support/CloudDocs" ]; then

@@ -34,7 +34,12 @@ A comprehensive and safe bash script to free up disk space on macOS.
 - Development tool caches (node-gyp, CocoaPods, Swift Package Manager)
 - System caches (Font Registry, iCloud Helper, CloudKit)
 - QuickLook thumbnails
-- Container caches (all app containers)
+- **Containers & Group Containers** (app sandboxed data):
+  - Caches and temporary files
+  - Saved Application States
+  - Old logs (30+ days)
+  - Downloads (optional, asks first)
+  - WebKit storage (optional, asks first)
 
 **Optional (asks for confirmation):**
 
@@ -100,23 +105,24 @@ macflush.sh
 
 Depending on your system, you can typically free up:
 
-| Category               | Typical Savings |
-| ---------------------- | --------------- |
-| Browser caches         | 500MB - 5GB     |
-| iOS backups            | 5GB - 50GB+     |
-| Xcode/Developer data   | 10GB - 100GB+   |
-| Docker                 | 5GB - 50GB+     |
-| Android AVD images     | 2GB - 30GB      |
-| Mail attachments       | 1GB - 20GB      |
-| Package manager caches | 1GB - 10GB      |
-| Terraform plugins      | 500MB - 5GB     |
-| Expo cache             | 500MB - 3GB     |
-| Gradle cache           | 1GB - 10GB      |
-| Maven repository       | 1GB - 20GB      |
-| System caches          | 500MB - 5GB     |
-| QuickLook thumbnails   | 100MB - 2GB     |
+| Category               | Typical Savings  |
+| ---------------------- | ---------------- |
+| **Containers folder**  | **10GB - 100GB** |
+| Browser caches         | 500MB - 5GB      |
+| iOS backups            | 5GB - 50GB+      |
+| Xcode/Developer data   | 10GB - 100GB+    |
+| Docker                 | 5GB - 50GB+      |
+| Android AVD images     | 2GB - 30GB       |
+| Mail attachments       | 1GB - 20GB       |
+| Package manager caches | 1GB - 10GB       |
+| Terraform plugins      | 500MB - 5GB      |
+| Expo cache             | 500MB - 3GB      |
+| Gradle cache           | 1GB - 10GB       |
+| Maven repository       | 1GB - 20GB       |
+| System caches          | 500MB - 5GB      |
+| QuickLook thumbnails   | 100MB - 2GB      |
 
-**Total potential savings: 20GB - 300GB+** depending on your usage patterns!
+**Total potential savings: 30GB - 400GB+** depending on your usage patterns!
 
 ## Safety Features
 
@@ -126,6 +132,7 @@ Depending on your system, you can typically free up:
 - ✅ Asks before cleaning browser data (logs you out of sites)
 - ✅ Asks before deleting iOS device backups
 - ✅ Asks before cleaning Mail attachments
+- ✅ Asks before cleaning Container downloads and storage
 - ✅ Asks before cleaning Terraform, Expo, Gradle, Android AVD, Maven caches
 - ✅ Shows size of data before cleaning large caches
 - ✅ Only removes cache and temporary files
