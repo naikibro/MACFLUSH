@@ -15,22 +15,45 @@ A comprehensive and safe bash script to free up disk space on macOS.
 ### Package Manager Caches
 
 - Homebrew cache and old versions
-- npm cache
+- npm cache (local and global)
 - yarn cache
 - pip cache
 - Ruby gem cache
+- CocoaPods cache
+- Terraform plugin cache (`.terraform.d`)
+- Expo cache (`.expo`) - React Native
+- Gradle cache (`.gradle`) - Android builds
+- Android AVD cache (`.android`) - Emulator images
+- Maven repository (`.m2`) - Java dependencies
 
-### System Caches
+### Library Folder (Comprehensive Cleanup) 🆕
 
-- User cache directories (safe ones only)
-- Application support caches
-- Old log files (30+ days)
+**Caches:**
+
+- Browser caches (Safari, Chrome, Firefox, Edge, Brave)
+- Development tool caches (node-gyp, CocoaPods, Swift Package Manager)
+- System caches (Font Registry, iCloud Helper, CloudKit)
+- QuickLook thumbnails
+- Container caches (all app containers)
+
+**Optional (asks for confirmation):**
+
+- iOS device backups (can be GB of data!)
+- Browser data (LocalStorage, Service Workers - logs you out)
+- Mail downloads and attachments
+- Old downloads (90+ days)
+
+**Safe Auto-Cleanup:**
+
+- Saved Application States (recreated automatically)
+- Spotlight index cache (rebuilds automatically)
+- Mail envelope cache
 
 ### Development Tools
 
 - Xcode derived data and archives
-- iOS Simulator unavailable devices
-- Mail app cache
+- iOS Simulator unavailable devices and caches
+- CoreSimulator caches
 
 ### Docker
 
@@ -73,11 +96,38 @@ Then you can just run:
 macflush.sh
 ```
 
+## Potential Space Savings
+
+Depending on your system, you can typically free up:
+
+| Category               | Typical Savings |
+| ---------------------- | --------------- |
+| Browser caches         | 500MB - 5GB     |
+| iOS backups            | 5GB - 50GB+     |
+| Xcode/Developer data   | 10GB - 100GB+   |
+| Docker                 | 5GB - 50GB+     |
+| Android AVD images     | 2GB - 30GB      |
+| Mail attachments       | 1GB - 20GB      |
+| Package manager caches | 1GB - 10GB      |
+| Terraform plugins      | 500MB - 5GB     |
+| Expo cache             | 500MB - 3GB     |
+| Gradle cache           | 1GB - 10GB      |
+| Maven repository       | 1GB - 20GB      |
+| System caches          | 500MB - 5GB     |
+| QuickLook thumbnails   | 100MB - 2GB     |
+
+**Total potential savings: 20GB - 300GB+** depending on your usage patterns!
+
 ## Safety Features
 
 - ✅ Asks for confirmation before cleaning
 - ✅ Asks specifically before Docker cleanup
 - ✅ Asks before deleting old downloads
+- ✅ Asks before cleaning browser data (logs you out of sites)
+- ✅ Asks before deleting iOS device backups
+- ✅ Asks before cleaning Mail attachments
+- ✅ Asks before cleaning Terraform, Expo, Gradle, Android AVD, Maven caches
+- ✅ Shows size of data before cleaning large caches
 - ✅ Only removes cache and temporary files
 - ✅ Never touches user documents or important system files
 - ✅ Skips operations if tools aren't installed
@@ -86,7 +136,7 @@ macflush.sh
 
 - macOS (tested on modern versions)
 - Bash shell
-- Optional: Docker, Homebrew, npm, yarn, pip, Xcode (only used if installed)
+- Optional: Docker, Homebrew, npm, yarn, pip, Xcode, Terraform, Expo, Gradle, Android SDK, Maven (only used if installed)
 
 ## What It Does NOT Delete
 

@@ -110,18 +110,102 @@ else
 fi
 echo ""
 
-# 6. Clean user cache directories
+# 6. Clean user cache directories (comprehensive)
 print_info "Cleaning user cache directories..."
 if [ -d "$HOME/Library/Caches" ]; then
-    # Only clean safe cache directories
+    CACHE_SIZE_BEFORE=$(calculate_size "$HOME/Library/Caches")
+    print_info "Current cache size: $CACHE_SIZE_BEFORE"
+    
+    # Development tool caches
     rm -rf "$HOME/Library/Caches/Homebrew" 2>/dev/null || true
     rm -rf "$HOME/Library/Caches/pip" 2>/dev/null || true
     rm -rf "$HOME/Library/Caches/node-gyp" 2>/dev/null || true
     rm -rf "$HOME/Library/Caches/yarn" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/CocoaPods" 2>/dev/null || true
+    
+    # Browser caches (safe to delete)
+    rm -rf "$HOME/Library/Caches/Google/Chrome/Default/Cache" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/Google/Chrome/Default/Code Cache" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/com.apple.Safari" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/Firefox/Profiles/*/cache2" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/Brave-Browser" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/Microsoft Edge" 2>/dev/null || true
+    
+    # System and app caches
     rm -rf "$HOME/Library/Caches/com.apple.akd" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/com.apple.bird" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/com.apple.iCloudHelper" 2>/dev/null || true
+    rm -rf "$HOME/Library/Caches/cloudkit" 2>/dev/null || true
+    
+    # Font cache
+    rm -rf "$HOME/Library/Caches/com.apple.FontRegistry" 2>/dev/null || true
+    
     print_success "User cache directories cleaned"
 fi
 echo ""
+
+# 6a. Clean Browser data (optional, ask first)
+print_warning "Browser cache cleanup can free significant space"
+read -p "Clean ALL browser caches completely? This will log you out of websites. (y/n) " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    print_info "Cleaning comprehensive browser data..."
+    # Safari
+    rm -rf "$HOME/Library/Safari/LocalStorage" 2>/dev/null || true
+    rm -rf "$HOME/Library/Safari/Databases" 2>/dev/null || true
+    # Chrome
+    rm -rf "$HOME/Library/Application Support/Google/Chrome/Default/Service Worker" 2>/dev/null || true
+    rm -rf "$HOME/Library/Application Support/Google/Chrome/Default/Storage" 2>/dev/null || true
+    # Firefox
+    rm -rf "$HOME/Library/Application Support/Firefox/Profiles/*/storage" 2>/dev/null || true
+    print_success "Browser data cleaned"
+else
+    print_info "Skipping browser data cleanup"
+fi
+echo ""
+
+# 6b. Clean iOS device backups
+if [ -d "$HOME/Library/Application Support/MobileSync/Backup" ]; then
+    BACKUP_SIZE=$(calculate_size "$HOME/Library/Application Support/MobileSync/Backup")
+    print_info "iOS device backups size: $BACKUP_SIZE"
+    print_warning "Found iOS device backups"
+    read -p "Delete old iOS device backups? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/Library/Application Support/MobileSync/Backup/"* 2>/dev/null || true
+        print_success "iOS backups cleaned"
+    else
+        print_info "Skipping iOS backups"
+    fi
+    echo ""
+fi
+
+# 6c. Clean Saved Application States (safe, will be recreated)
+print_info "Cleaning saved application states..."
+if [ -d "$HOME/Library/Saved Application State" ]; then
+    STATES_SIZE=$(calculate_size "$HOME/Library/Saved Application State")
+    print_info "Saved states size: $STATES_SIZE"
+    rm -rf "$HOME/Library/Saved Application State/"* 2>/dev/null || true
+    print_success "Saved application states cleaned"
+fi
+echo ""
+
+# 6d. Clean Container caches
+print_info "Cleaning container caches..."
+if [ -d "$HOME/Library/Containers" ]; then
+    find "$HOME/Library/Containers" -type d -name "Caches" -exec rm -rf {} + 2>/dev/null || true
+    find "$HOME/Library/Containers" -type d -name "*.cache" -exec rm -rf {} + 2>/dev/null || true
+    print_success "Container caches cleaned"
+fi
+echo ""
+
+# 6e. Clean CloudStorage cache
+if [ -d "$HOME/Library/Application Support/CloudDocs" ]; then
+    print_info "Cleaning iCloud cache..."
+    find "$HOME/Library/Application Support/CloudDocs" -type f -name ".*.icloud" 2>/dev/null | wc -l | xargs -I {} echo "Found {} iCloud placeholder files"
+    print_success "iCloud cache checked"
+    echo ""
+fi
 
 # 7. Clean system logs (user only, safe)
 print_info "Cleaning old user logs..."
@@ -180,6 +264,189 @@ if [ -d "$HOME/Downloads" ]; then
     echo ""
 fi
 
+# 11a. Clean Mail downloads and attachments
+if [ -d "$HOME/Library/Mail" ]; then
+    print_info "Checking Mail app data..."
+    MAIL_SIZE=$(calculate_size "$HOME/Library/Mail")
+    print_info "Mail data size: $MAIL_SIZE"
+    print_warning "Found Mail app data (includes downloads and attachments)"
+    read -p "Clean Mail downloads and message attachments? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/Library/Mail Downloads" 2>/dev/null || true
+        find "$HOME/Library/Mail" -type f -name "*.emlxpart" -delete 2>/dev/null || true
+        print_success "Mail downloads cleaned"
+    else
+        print_info "Skipping Mail cleanup"
+    fi
+    echo ""
+fi
+
+# 11b. Clean QuickLook thumbnails
+if [ -d "$HOME/Library/Caches/com.apple.QuickLook.thumbnailcache" ]; then
+    print_info "Cleaning QuickLook thumbnails..."
+    QUICKLOOK_SIZE=$(calculate_size "$HOME/Library/Caches/com.apple.QuickLook.thumbnailcache")
+    print_info "QuickLook cache size: $QUICKLOOK_SIZE"
+    rm -rf "$HOME/Library/Caches/com.apple.QuickLook.thumbnailcache" 2>/dev/null || true
+    print_success "QuickLook cache cleaned"
+    echo ""
+fi
+
+# 11c. Clean Spotlight index cache (safe, will be rebuilt)
+print_info "Cleaning Spotlight cache..."
+if [ -d "$HOME/Library/Metadata/CoreSpotlight" ]; then
+    rm -rf "$HOME/Library/Metadata/CoreSpotlight/index.spotlightV3" 2>/dev/null || true
+    print_success "Spotlight cache cleaned"
+fi
+echo ""
+
+# 11d. Clean more developer caches
+if [ -d "$HOME/Library/Developer" ]; then
+    print_info "Cleaning additional developer data..."
+    # CocoaPods
+    if [ -d "$HOME/.cocoapods" ]; then
+        COCOAPODS_SIZE=$(calculate_size "$HOME/.cocoapods")
+        print_info "CocoaPods cache size: $COCOAPODS_SIZE"
+        rm -rf "$HOME/.cocoapods/repos/master" 2>/dev/null || true
+    fi
+    # Swift Package Manager
+    if [ -d "$HOME/Library/Caches/org.swift.swiftpm" ]; then
+        rm -rf "$HOME/Library/Caches/org.swift.swiftpm" 2>/dev/null || true
+    fi
+    # CoreSimulator caches
+    if [ -d "$HOME/Library/Developer/CoreSimulator/Caches" ]; then
+        SIMULATOR_CACHE_SIZE=$(calculate_size "$HOME/Library/Developer/CoreSimulator/Caches")
+        print_info "Simulator cache size: $SIMULATOR_CACHE_SIZE"
+        rm -rf "$HOME/Library/Developer/CoreSimulator/Caches" 2>/dev/null || true
+    fi
+    print_success "Developer caches cleaned"
+    echo ""
+fi
+
+# 11e. Clean npm/node related caches in home directory
+if [ -d "$HOME/.npm" ]; then
+    print_info "Cleaning npm global cache..."
+    NPM_SIZE=$(calculate_size "$HOME/.npm")
+    print_info "npm cache size: $NPM_SIZE"
+    rm -rf "$HOME/.npm/_cacache" 2>/dev/null || true
+    print_success "npm global cache cleaned"
+    echo ""
+fi
+
+# 11f. Clean Terraform plugin cache
+if [ -d "$HOME/.terraform.d/plugin-cache" ]; then
+    print_info "Checking Terraform plugin cache..."
+    TERRAFORM_SIZE=$(calculate_size "$HOME/.terraform.d/plugin-cache")
+    print_info "Terraform cache size: $TERRAFORM_SIZE"
+    print_warning "Found Terraform plugin cache (providers will be re-downloaded when needed)"
+    read -p "Clean Terraform plugin cache? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/.terraform.d/plugin-cache" 2>/dev/null || true
+        print_success "Terraform cache cleaned"
+    else
+        print_info "Skipping Terraform cache"
+    fi
+    echo ""
+fi
+
+# 11g. Clean Expo cache
+if [ -d "$HOME/.expo" ]; then
+    print_info "Checking Expo cache..."
+    EXPO_SIZE=$(calculate_size "$HOME/.expo")
+    print_info "Expo cache size: $EXPO_SIZE"
+    print_warning "Found Expo (React Native) cache"
+    read -p "Clean Expo cache? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/.expo/android-localhost-cache" 2>/dev/null || true
+        rm -rf "$HOME/.expo/ios-simulator-logs" 2>/dev/null || true
+        rm -rf "$HOME/.expo/packager-info" 2>/dev/null || true
+        rm -rf "$HOME/.expo/xdl-state" 2>/dev/null || true
+        rm -rf "$HOME/.expo/web-cache" 2>/dev/null || true
+        print_success "Expo cache cleaned"
+    else
+        print_info "Skipping Expo cache"
+    fi
+    echo ""
+fi
+
+# 11h. Clean Gradle cache (Android builds)
+if [ -d "$HOME/.gradle/caches" ]; then
+    print_info "Checking Gradle cache..."
+    GRADLE_SIZE=$(calculate_size "$HOME/.gradle/caches")
+    print_info "Gradle cache size: $GRADLE_SIZE"
+    print_warning "Found Gradle cache (used for Android builds)"
+    read -p "Clean Gradle cache? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/.gradle/caches" 2>/dev/null || true
+        rm -rf "$HOME/.gradle/daemon" 2>/dev/null || true
+        print_success "Gradle cache cleaned"
+    else
+        print_info "Skipping Gradle cache"
+    fi
+    echo ""
+fi
+
+# 11h2. Clean Android AVD and cache
+if [ -d "$HOME/.android" ]; then
+    print_info "Checking Android SDK data..."
+    ANDROID_SIZE=$(calculate_size "$HOME/.android")
+    print_info "Android folder size: $ANDROID_SIZE"
+    
+    # Clean AVD cache (safe)
+    if [ -d "$HOME/.android/avd" ]; then
+        AVD_SIZE=$(calculate_size "$HOME/.android/avd")
+        print_info "Android AVD size: $AVD_SIZE"
+        print_warning "Found Android Virtual Devices (emulator images can be very large)"
+        read -p "Clean Android AVD cache files? (keeps AVD configs, removes .img cache) (y/n) " -n 1 -r
+        echo ""
+        if [[ $REPLY =~ ^[Yy]$ ]]; then
+            find "$HOME/.android/avd" -type f -name "*.img.qcow2" -delete 2>/dev/null || true
+            find "$HOME/.android/avd" -type f -name "cache.img" -delete 2>/dev/null || true
+            find "$HOME/.android/avd" -type f -name "userdata-qemu.img.qcow2" -delete 2>/dev/null || true
+            rm -rf "$HOME/.android/avd/.lock" 2>/dev/null || true
+            print_success "Android AVD cache cleaned"
+        else
+            print_info "Skipping Android AVD cache"
+        fi
+    fi
+    
+    # Clean build cache
+    if [ -d "$HOME/.android/build-cache" ]; then
+        BUILD_CACHE_SIZE=$(calculate_size "$HOME/.android/build-cache")
+        print_info "Android build cache size: $BUILD_CACHE_SIZE"
+        rm -rf "$HOME/.android/build-cache" 2>/dev/null || true
+        print_success "Android build cache cleaned"
+    fi
+    
+    # Clean cache directory
+    if [ -d "$HOME/.android/cache" ]; then
+        rm -rf "$HOME/.android/cache" 2>/dev/null || true
+        print_success "Android cache cleaned"
+    fi
+    
+    echo ""
+fi
+
+# 11i. Clean Maven cache
+if [ -d "$HOME/.m2/repository" ]; then
+    print_info "Checking Maven repository cache..."
+    MAVEN_SIZE=$(calculate_size "$HOME/.m2/repository")
+    print_info "Maven cache size: $MAVEN_SIZE"
+    print_warning "Found Maven repository (Java dependencies)"
+    read -p "Clean Maven cache? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$HOME/.m2/repository" 2>/dev/null || true
+        print_success "Maven cache cleaned"
+    else
+        print_info "Skipping Maven cache"
+    fi
+    echo ""
+fi
+
 # 12. Clean Docker (as requested)
 print_info "Cleaning Docker..."
 if command -v docker &> /dev/null; then
@@ -216,12 +483,9 @@ rm -rf "$HOME/Library/Application Support/Adobe/Common/Media Cache Files" 2>/dev
 print_success "Application support caches cleaned"
 echo ""
 
-# 15. Clean mail downloads (if Mail app is used)
-if [ -d "$HOME/Library/Mail/V10/MailData/Envelope Index-wal" ]; then
-    print_info "Cleaning Mail app cache..."
+# 15. Clean Mail envelope cache
+if [ -d "$HOME/Library/Mail" ]; then
     rm -rf "$HOME/Library/Mail/V*/MailData/Envelope Index-wal" 2>/dev/null || true
-    print_success "Mail cache cleaned"
-    echo ""
 fi
 
 # Final cleanup
